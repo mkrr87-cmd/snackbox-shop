@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>🍪 스낵박스 - 모바일</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .mobile-container {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        /* 헤더 */
+        header {
+            text-align: center;
+            color: white;
+            padding: 20px 15px;
+            position: sticky;
+            top: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.85em;
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+
+        /* 설정 패널 */
+        .config-panel {
+            background: white;
+            border-radius: 20px 20px 0 0;
+            padding: 20px 15px;
+            margin-top: -10px;
+        }
+
+        .config-section {
+            margin-bottom: 20px;
+        }
+
+        /* 금액 입력 */
+        .price-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .price-label {
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .price-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.3em;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            font-weight: bold;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+        }
+
+        .won-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* 빠른 선택 버튼 */
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .quick-btn {
+            padding: 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(0.95);
+        }
+
+        .info-badge {
+            display: block;
+            padding: 10px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 8px;
+            font-size: 0.85em;
+            margin-top: 12px;
+            line-height: 1.4;
+        }
+
+        /* 맛 필터 섹션 */
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            user-select: none;
+        }
+
+        .collapsible-header h3 {
+            margin: 0;
+            font-size: 1em;
+            color: #333;
+        }
+
+        .collapsible-icon {
+            font-size: 1.3em;
+            transition: transform 0.3s;
+            color: #667eea;
+        }
+
+        .collapsible-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .collapsible-content {
+            max-height: 400px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: max-height 0.4s ease-out;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .collapsible-content.collapsed {
+            max-height: 0;
+        }
+
+        /* 맛 칩 */
+        .taste-filters {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            padding: 5px 0;
+        }
+
+        .taste-chip {
+            padding: 12px 10px;
+            background: #f0f0f0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            font-size: 0.85em;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .taste-chip:active {
+            transform: scale(0.95);
+        }
+
+        .taste-chip.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .taste-count {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* 생성 버튼 */
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 결과 섹션 */
+        .results {
+            background: white;
+            border-radius: 20px 20px 0 0;
+            padding: 20px 15px;
+            margin-top: 20px;
+            min-height: 50vh;
+        }
+
+        .results-header {
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .total-items {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        /* 가격 정보 */
+        .price-breakdown {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 1em;
+        }
+
+        .price-row.original .price-value {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .price-row.discount {
+            color: #e74c3c;
+            font-weight: bold;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+
+        .price-row.final {
+            border-top: 2px solid #667eea;
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+
+        .total-price {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .discount-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* 액션 버튼 */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkout-btn-mobile {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .checkout-btn-mobile:active {
+            transform: scale(0.98);
+        }
+
+        .regenerate-btn, .scroll-top-btn {
+            padding: 14px;
+            font-size: 1em;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .regenerate-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .scroll-top-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .regenerate-btn:active, .scroll-top-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 상품 그리드 */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .product-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 10px;
+            border: 1px solid #eee;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 140px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            margin-bottom: 8px;
+        }
+
+        .product-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        .product-category {
+            display: inline-block;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 0.7em;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 0.85em;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            color: #333;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-spec {
+            color: #666;
+            font-size: 0.75em;
+            margin-bottom: 6px;
+        }
+
+        .product-price {
+            font-size: 1.1em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        /* 모달 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            padding: 20px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            z-index: 1001;
+        }
+
+        .modal-content {
+            margin: 10% auto;
+            display: block;
+            max-width: 90%;
+            max-height: 70%;
+            object-fit: contain;
+        }
+
+        .modal-info {
+            text-align: center;
+            color: white;
+            padding: 15px;
+            font-size: 1em;
+        }
+
+        /* 로딩 */
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .no-results-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        /* 하단 여백 */
+        .bottom-spacer {
+            height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <header>
+            <h1>🍪 스낵박스</h1>
+            <p class="subtitle">원하는 금액으로 맞춤 과자 박스 구성</p>
+        </header>
+
+        <div class="config-panel">
+            <!-- 금액 입력 -->
+            <div class="price-section">
+                <label class="price-label">💰 결제할 금액을 입력하세요</label>
+                <div class="price-input-group">
+                    <input type="number" id="budget" placeholder="50000" step="1000" min="1000" value="50000">
+                    <span class="won-text">원</span>
+                </div>
+                <div class="quick-amounts">
+                    <button class="quick-btn" onclick="setBudget(10000)">1만원</button>
+                    <button class="quick-btn" onclick="setBudget(30000)">3만원</button>
+                    <button class="quick-btn" onclick="setBudget(50000)">5만원</button>
+                    <button class="quick-btn" onclick="setBudget(100000)">10만원</button>
+                    <button class="quick-btn" onclick="setBudget(200000)">20만원</button>
+                    <button class="quick-btn" onclick="setBudget(500000)">50만원</button>
+                </div>
+                <div class="info-badge">
+                    💡 입력하신 금액으로 결제됩니다!<br>상품가 차액은 자동 할인됩니다.
+                </div>
+            </div>
+
+            <!-- 맛 선택 -->
+            <div class="config-section">
+                <div class="collapsible-header" onclick="toggleTasteFilter()">
+                    <h3>🍬 원하시는 맛을 선택하세요</h3>
+                    <span class="collapsible-icon" id="tasteFilterIcon">▼</span>
+                </div>
+                <div class="collapsible-content" id="tasteFilterContent">
+                    <div class="taste-filters" id="tasteFilters">
+                        <!-- JavaScript로 동적 생성 -->
+                    </div>
+                    <div class="taste-count">
+                        💡 <span id="tasteCount">0</span>가지 맛으로 분류
+                    </div>
+                </div>
+            </div>
+
+            <button class="generate-btn" onclick="generateBox()">
+                🎁 스낵박스 만들기
+            </button>
+        </div>
+
+        <div class="results" id="results" style="display: none;">
+            <div class="results-header">
+                <h2 class="results-title">🎉 당신의 스낵박스</h2>
+                <p class="total-items" id="totalItems">0개 상품</p>
+                
+                <div class="price-breakdown">
+                    <div class="price-row original">
+                        <span>정가</span>
+                        <span class="price-value" id="originalPrice">0원</span>
+                    </div>
+                    <div class="price-row discount">
+                        <span>🎁 할인</span>
+                        <span class="price-value" id="discountAmount">-0원</span>
+                    </div>
+                    <div class="price-row final">
+                        <span>결제 금액</span>
+                        <span class="total-price" id="finalPrice">0원</span>
+                    </div>
+                </div>
+                <div class="discount-badge" id="discountBadge" style="display: none;">
+                    💰 <span id="discountPercent">0</span>% 할인!
+                </div>
+            </div>
+
+            <button class="checkout-btn-mobile" onclick="goToCheckout()">
+                💳 결제하기
+            </button>
+            
+            <div class="action-buttons">
+                <button class="regenerate-btn" onclick="generateBox()">
+                    🔄 다시 만들기
+                </button>
+                <button class="scroll-top-btn" onclick="scrollToTop()">
+                    ⬆️ 처음으로
+                </button>
+            </div>
+
+            <div class="products-grid" id="productsGrid">
+                <!-- JavaScript로 동적 생성 -->
+            </div>
+
+            <div class="bottom-spacer"></div>
+        </div>
+    </div>
+
+    <!-- 이미지 상세보기 모달 -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <div class="modal-info" id="modalInfo"></div>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script>
+        let productsData = [];
+        let tastes = [];
+
+        // 데이터 로드
+        async function loadProducts() {
+            try {
+                const response = await fetch('products.json');
+                productsData = await response.json();
+                
+                // 맛 추출 및 정렬
+                const tasteCount = {};
+                productsData.forEach(product => {
+                    if (product.taste) {
+                        tasteCount[product.taste] = (tasteCount[product.taste] || 0) + 1;
+                    }
+                });
+                
+                // 상품 개수가 많은 순으로 정렬
+                tastes = Object.entries(tasteCount)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([taste, count]) => ({ taste, count }));
+                
+                // 취향 필터 렌더링
+                renderTasteFilters();
+                
+                // 총 맛 개수 표시
+                document.getElementById('tasteCount').textContent = tastes.length;
+                
+                console.log(`✅ ${productsData.length}개 상품 로드 완료!`);
+            } catch (error) {
+                console.error('데이터 로드 실패:', error);
+                alert('상품 데이터를 불러오는데 실패했습니다.');
+            }
+        }
+
+        // 취향 필터 렌더링
+        function renderTasteFilters() {
+            const container = document.getElementById('tasteFilters');
+            
+            // 맛 아이콘 매핑
+            const tasteIcons = {
+                '초콜릿/코코아': '🍫',
+                '캔디/사탕(다양맛)': '🍬',
+                '바닐라/크림': '🍰',
+                '우유/버터': '🥛',
+                '포도/베리': '🍇',
+                '땅콩/견과류': '🥜',
+                '해산물(새우/오징어)': '🦐',
+                '치즈': '🧀',
+                '민트/박하': '❄️',
+                '카라멜': '🍮',
+                '고추/매운맛': '🌶️',
+                '전통맛(홍삼/인삼/생강)': '🍵',
+                '과일(복합/기타)': '🍓',
+                '딸기': '🍓',
+                '무가당/건강식': '💚',
+                '기본': '⭐'
+            };
+            
+            // "전체" 옵션 추가
+            const allChip = document.createElement('div');
+            allChip.className = 'taste-chip active';
+            allChip.innerHTML = '🌈<br>전체';
+            allChip.dataset.taste = 'all';
+            allChip.onclick = () => toggleTaste(allChip);
+            container.appendChild(allChip);
+            
+            // 각 맛 추가
+            tastes.forEach(({ taste, count }) => {
+                const chip = document.createElement('div');
+                chip.className = 'taste-chip';
+                const icon = tasteIcons[taste] || '🍪';
+                chip.innerHTML = `${icon}<br>${taste}<br>(${count})`;
+                chip.dataset.taste = taste;
+                chip.onclick = () => toggleTaste(chip);
+                container.appendChild(chip);
+            });
+        }
+
+        // 취향 선택 토글
+        function toggleTaste(element) {
+            const isAll = element.dataset.taste === 'all';
+            
+            if (isAll) {
+                document.querySelectorAll('.taste-chip').forEach(chip => {
+                    chip.classList.remove('active');
+                });
+                element.classList.add('active');
+            } else {
+                const allChip = document.querySelector('.taste-chip[data-taste="all"]');
+                allChip.classList.remove('active');
+                element.classList.toggle('active');
+                
+                const anyActive = Array.from(document.querySelectorAll('.taste-chip:not([data-taste="all"])')).some(chip => chip.classList.contains('active'));
+                if (!anyActive) {
+                    allChip.classList.add('active');
+                }
+            }
+        }
+
+        // 빠른 금액 설정
+        function setBudget(amount) {
+            document.getElementById('budget').value = amount;
+        }
+
+        // 맛 필터 접기/펼치기
+        function toggleTasteFilter() {
+            const content = document.getElementById('tasteFilterContent');
+            const icon = document.getElementById('tasteFilterIcon');
+            
+            content.classList.toggle('collapsed');
+            icon.classList.toggle('collapsed');
+        }
+
+        // 스낵박스 생성
+        function generateBox() {
+            const budget = parseInt(document.getElementById('budget').value);
+            
+            if (!budget || budget < 1000) {
+                alert('1,000원 이상의 금액을 입력해주세요!');
+                return;
+            }
+
+            // 선택된 맛 가져오기
+            const selectedTastes = Array.from(document.querySelectorAll('.taste-chip.active'))
+                .map(chip => chip.dataset.taste)
+                .filter(taste => taste !== 'all');
+            
+            // 필터링된 상품 목록
+            let filteredProducts = productsData;
+            if (selectedTastes.length > 0) {
+                filteredProducts = productsData.filter(product => 
+                    selectedTastes.includes(product.taste)
+                );
+            }
+
+            if (filteredProducts.length === 0) {
+                alert('선택한 맛에 맞는 상품이 없습니다. 다른 맛을 선택해주세요!');
+                return;
+            }
+
+            // 상품 선택 알고리즘
+            const maxBudget = budget * 1.03;
+            const selectedProducts = [];
+            let currentTotal = 0;
+            
+            const shuffled = [...filteredProducts].sort(() => Math.random() - 0.5);
+            const lowPrice = shuffled.filter(p => p.price < 3000);
+            const midPrice = shuffled.filter(p => p.price >= 3000 && p.price < 8000);
+            const highPrice = shuffled.filter(p => p.price >= 8000);
+            
+            let availableProducts = [...midPrice, ...lowPrice, ...highPrice];
+            
+            for (let product of availableProducts) {
+                if (currentTotal + product.price <= maxBudget) {
+                    selectedProducts.push(product);
+                    currentTotal += product.price;
+                }
+                
+                if (currentTotal >= budget) {
+                    break;
+                }
+            }
+
+            // 결과 렌더링
+            renderResults(selectedProducts, currentTotal, budget);
+        }
+
+        // 결과 렌더링
+        function renderResults(products, totalPrice, targetBudget) {
+            const resultsDiv = document.getElementById('results');
+            const productsGrid = document.getElementById('productsGrid');
+            const totalItemsEl = document.getElementById('totalItems');
+            
+            const originalPriceEl = document.getElementById('originalPrice');
+            const discountAmountEl = document.getElementById('discountAmount');
+            const finalPriceEl = document.getElementById('finalPrice');
+            const discountBadgeEl = document.getElementById('discountBadge');
+            const discountPercentEl = document.getElementById('discountPercent');
+
+            // 할인 계산
+            const originalPrice = totalPrice;
+            const finalPrice = targetBudget;
+            const discountAmount = originalPrice - finalPrice;
+            const discountPercent = originalPrice > 0 ? ((discountAmount / originalPrice) * 100).toFixed(1) : 0;
+
+            // 결과 표시
+            resultsDiv.style.display = 'block';
+            totalItemsEl.textContent = products.length + '개 상품';
+            
+            originalPriceEl.textContent = originalPrice.toLocaleString() + '원';
+            discountAmountEl.textContent = '-' + discountAmount.toLocaleString() + '원';
+            finalPriceEl.textContent = finalPrice.toLocaleString() + '원';
+            
+            if (discountAmount > 0) {
+                discountBadgeEl.style.display = 'inline-block';
+                discountPercentEl.textContent = discountPercent;
+            } else {
+                discountBadgeEl.style.display = 'none';
+            }
+
+            // 상품 카드 생성
+            productsGrid.innerHTML = '';
+            
+            if (products.length === 0) {
+                productsGrid.innerHTML = `
+                    <div class="no-results" style="grid-column: 1 / -1;">
+                        <div class="no-results-icon">😢</div>
+                        <h3>상품을 찾을 수 없습니다</h3>
+                        <p>금액을 늘리거나 취향을 변경해보세요!</p>
+                    </div>
+                `;
+            } else {
+                const tasteIcons = {
+                    '초콜릿/코코아': '🍫',
+                    '캔디/사탕(다양맛)': '🍬',
+                    '바닐라/크림': '🍰',
+                    '우유/버터': '🥛',
+                    '포도/베리': '🍇',
+                    '땅콩/견과류': '🥜',
+                    '해산물(새우/오징어)': '🦐',
+                    '치즈': '🧀',
+                    '민트/박하': '❄️',
+                    '카라멜': '🍮',
+                    '고추/매운맛': '🌶️',
+                    '전통맛(홍삼/인삼/생강)': '🍵',
+                    '과일(복합/기타)': '🍓',
+                    '딸기': '🍓',
+                    '무가당/건강식': '💚',
+                    '기본': '⭐'
+                };
+
+                products.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    
+                    let imageHtml = '';
+                    if (product.image) {
+                        imageHtml = `<img src="${product.image}" alt="${product.name}" class="product-image" onclick="openModal('${product.detailImage || product.image}', '${product.name.replace(/'/g, "\\'")}', '${product.price.toLocaleString()}원')" onerror="this.style.display='none';">`;
+                    }
+                    
+                    const icon = tasteIcons[product.taste] || '🍪';
+                    let tasteHtml = '';
+                    if (product.taste) {
+                        tasteHtml = `<span class="product-category" style="background: #fff3cd; color: #856404;">${icon} ${product.taste}</span>`;
+                    }
+                    
+                    card.innerHTML = `
+                        ${imageHtml}
+                        <div class="product-tags">
+                            ${tasteHtml}
+                        </div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-spec">${product.spec}</div>
+                        <div class="product-price">${product.price.toLocaleString()}원</div>
+                    `;
+                    productsGrid.appendChild(card);
+                });
+            }
+
+            // 스크롤 이동
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 이미지 모달
+        function openModal(imageUrl, productName, price) {
+            if (!imageUrl) return;
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const modalInfo = document.getElementById('modalInfo');
+            
+            modal.style.display = 'block';
+            modalImg.src = imageUrl;
+            modalInfo.innerHTML = `<strong>${productName}</strong><br>${price}`;
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        // 처음으로 스크롤
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 결제하기 페이지로 이동
+        function goToCheckout() {
+            const resultsDiv = document.getElementById('results');
+            if (resultsDiv.style.display === 'none') {
+                alert('먼저 스낵박스를 생성해주세요!');
+                return;
+            }
+
+            // 현재 선택된 상품 목록 가져오기
+            const products = [];
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const name = card.querySelector('.product-name').textContent;
+                const priceText = card.querySelector('.product-price').textContent;
+                const price = parseInt(priceText.replace(/[^0-9]/g, ''));
+                products.push({ name, price });
+            });
+
+            // 주문 정보 생성
+            const orderData = {
+                products: products,
+                originalPrice: parseInt(document.getElementById('originalPrice').textContent.replace(/[^0-9]/g, '')),
+                discountAmount: parseInt(document.getElementById('discountAmount').textContent.replace(/[^0-9]/g, '')),
+                finalPrice: parseInt(document.getElementById('finalPrice').textContent.replace(/[^0-9]/g, '')),
+                totalItems: products.length
+            };
+
+            // 로컬 스토리지에 저장
+            localStorage.setItem('snackboxOrder', JSON.stringify(orderData));
+
+            // 결제 페이지로 이동
+            window.location.href = 'checkout.html';
+        }
+
+        // 페이지 로드시 데이터 로드
+        window.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>

@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 결제하기 - 스낵박스</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* 헤더 */
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1em;
+            opacity: 0.95;
+        }
+
+        /* 진행 표시 */
+        .progress-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 0;
+        }
+
+        .progress-line-active {
+            position: absolute;
+            top: 20px;
+            left: 50px;
+            height: 3px;
+            background: #667eea;
+            z-index: 1;
+            transition: width 0.5s;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #999;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .step.active .step-circle {
+            background: #667eea;
+            color: white;
+            transform: scale(1.2);
+        }
+
+        .step.completed .step-circle {
+            background: #4caf50;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .step.active .step-label {
+            color: #667eea;
+        }
+
+        /* 메인 컨텐츠 */
+        .checkout-content {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+        }
+
+        .checkout-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        /* 폼 스타일 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* 배송지 선택 */
+        .address-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .address-option {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .address-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .address-option.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        /* 결제 방법 */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .payment-method {
+            padding: 15px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .payment-method:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .payment-method.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .payment-icon {
+            font-size: 2em;
+        }
+
+        .payment-label {
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        /* 주문 요약 */
+        .order-summary {
+            position: sticky;
+            top: 20px;
+        }
+
+        .summary-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.9em;
+        }
+
+        .item-name {
+            flex: 1;
+            color: #666;
+        }
+
+        .item-count {
+            color: #999;
+            margin: 0 10px;
+        }
+
+        .item-price {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .summary-totals {
+            border-top: 2px solid #f0f0f0;
+            padding-top: 15px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 1em;
+        }
+
+        .total-row.highlight {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #667eea;
+            padding-top: 15px;
+            border-top: 2px solid #667eea;
+            margin-top: 10px;
+        }
+
+        .total-row.discount {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        /* 버튼 */
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 16px 24px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-back {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-back:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-pay {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-pay:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        /* 완료 화면 */
+        .completion-screen {
+            display: none;
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .completion-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 0.6s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .completion-title {
+            font-size: 2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .completion-text {
+            font-size: 1.1em;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .order-number {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        /* 약관 동의 */
+        .terms-agreement {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            margin: 10px 0;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px 0;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .checkout-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .address-options {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-steps {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .progress-line, .progress-line-active {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛒 결제하기</h1>
+            <p class="subtitle">안전하고 빠른 결제 프로세스</p>
+        </header>
+
+        <!-- 진행 상황 표시 -->
+        <div class="progress-bar">
+            <div class="progress-steps">
+                <div class="progress-line"></div>
+                <div class="progress-line-active" id="progressLine" style="width: 0%;"></div>
+                
+                <div class="step active" id="step1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">배송정보</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">결제방법</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">주문완료</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 메인 컨텐츠 -->
+        <div class="checkout-content">
+            <!-- 좌측: 입력 폼 -->
+            <div>
+                <!-- Step 1: 배송 정보 -->
+                <div class="checkout-section" id="shippingSection">
+                    <h2 class="section-title">📦 배송 정보</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">받는 분 성함 *</label>
+                        <input type="text" class="form-input" id="receiverName" placeholder="홍길동">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">휴대폰 번호 *</label>
+                            <input type="tel" class="form-input" id="phone" placeholder="010-1234-5678">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">이메일</label>
+                            <input type="email" class="form-input" id="email" placeholder="example@email.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">배송지 선택</label>
+                        <div class="address-options">
+                            <div class="address-option active" onclick="selectAddressType('new')">새로운 주소</div>
+                            <div class="address-option" onclick="selectAddressType('recent')">최근 배송지</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">우편번호 *</label>
+                        <input type="text" class="form-input" id="zipcode" placeholder="12345">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">주소 *</label>
+                        <input type="text" class="form-input" id="address" placeholder="서울시 강남구 테헤란로">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">상세주소</label>
+                        <input type="text" class="form-input" id="addressDetail" placeholder="123동 456호">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">배송 메모</label>
+                        <input type="text" class="form-input" id="deliveryMemo" placeholder="부재시 문앞에 놓아주세요">
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-back" onclick="goBack()">← 이전</button>
+                        <button class="btn btn-next" onclick="nextStep()">다음 단계 →</button>
+                    </div>
+                </div>
+
+                <!-- Step 2: 결제 방법 -->
+                <div class="checkout-section" id="paymentSection" style="display: none;">
+                    <h2 class="section-title">💳 결제 방법</h2>
+
+                    <div class="form-group">
+                        <label class="form-label">결제 수단 선택 *</label>
+                        <div class="payment-methods">
+                            <div class="payment-method active" onclick="selectPayment('card')">
+                                <div class="payment-icon">💳</div>
+                                <div class="payment-label">카드결제</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment('kakao')">
+                                <div class="payment-icon">💬</div>
+                                <div class="payment-label">카카오페이</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment('naver')">
+                                <div class="payment-icon">🟢</div>
+                                <div class="payment-label">네이버페이</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment('toss')">
+                                <div class="payment-icon">💙</div>
+                                <div class="payment-label">토스</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment('transfer')">
+                                <div class="payment-icon">🏦</div>
+                                <div class="payment-label">계좌이체</div>
+                            </div>
+                            <div class="payment-method" onclick="selectPayment('phone')">
+                                <div class="payment-icon">📱</div>
+                                <div class="payment-label">휴대폰</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="cardPaymentForm">
+                        <div class="form-group">
+                            <label class="form-label">카드번호</label>
+                            <input type="text" class="form-input" placeholder="1234-5678-9012-3456" maxlength="19">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">유효기간</label>
+                                <input type="text" class="form-input" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">CVC</label>
+                                <input type="text" class="form-input" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="terms-agreement">
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="agreeAll" onchange="toggleAllAgreements()">
+                                <strong>전체 동의</strong>
+                            </label>
+                        </div>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="agree-item" required>
+                                구매 조건 및 결제 진행 동의 (필수)
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="agree-item" required>
+                                개인정보 제3자 제공 동의 (필수)
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" class="agree-item">
+                                마케팅 정보 수신 동의 (선택)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-back" onclick="prevStep()">← 이전</button>
+                        <button class="btn btn-pay" onclick="processPayment()">💳 결제하기</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: 주문 완료 -->
+                <div class="checkout-section completion-screen" id="completionSection">
+                    <div class="completion-icon">🎉</div>
+                    <h2 class="completion-title">주문이 완료되었습니다!</h2>
+                    <p class="completion-text">
+                        감사합니다. 고객님의 주문이 정상적으로 접수되었습니다.<br>
+                        입력하신 연락처로 배송 정보를 안내해 드리겠습니다.
+                    </p>
+                    <div class="order-number">주문번호: <span id="orderNumber"></span></div>
+                    <div class="btn-group">
+                        <button class="btn btn-back" onclick="goToHome()">🏠 홈으로</button>
+                        <button class="btn btn-next" onclick="viewOrderDetail()">📋 주문상세</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 우측: 주문 요약 -->
+            <div class="checkout-section order-summary">
+                <h2 class="section-title">📋 주문 요약</h2>
+                
+                <div class="summary-items" id="summaryItems">
+                    <!-- JavaScript로 동적 생성 -->
+                </div>
+
+                <div class="summary-totals">
+                    <div class="total-row">
+                        <span>상품 금액</span>
+                        <span id="subtotal">0원</span>
+                    </div>
+                    <div class="total-row discount">
+                        <span>할인 금액</span>
+                        <span id="discount">-0원</span>
+                    </div>
+                    <div class="total-row">
+                        <span>배송비</span>
+                        <span id="shipping">무료</span>
+                    </div>
+                    <div class="total-row highlight">
+                        <span>최종 결제 금액</span>
+                        <span id="finalTotal">0원</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let orderData = {};
+        let selectedPaymentMethod = 'card';
+
+        // 로컬 스토리지에서 주문 데이터 로드
+        window.addEventListener('DOMContentLoaded', function() {
+            const cartData = localStorage.getItem('snackboxOrder');
+            if (cartData) {
+                orderData = JSON.parse(cartData);
+                displayOrderSummary();
+            } else {
+                alert('주문 정보를 찾을 수 없습니다. 메인 페이지로 돌아갑니다.');
+                window.location.href = 'index.html';
+            }
+        });
+
+        // 주문 요약 표시
+        function displayOrderSummary() {
+            const itemsContainer = document.getElementById('summaryItems');
+            const subtotalEl = document.getElementById('subtotal');
+            const discountEl = document.getElementById('discount');
+            const finalTotalEl = document.getElementById('finalTotal');
+
+            // 상품 목록 표시
+            itemsContainer.innerHTML = '';
+            orderData.products.forEach(product => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'summary-item';
+                itemDiv.innerHTML = `
+                    <span class="item-name">${product.name}</span>
+                    <span class="item-count">1개</span>
+                    <span class="item-price">${product.price.toLocaleString()}원</span>
+                `;
+                itemsContainer.appendChild(itemDiv);
+            });
+
+            // 금액 표시
+            subtotalEl.textContent = orderData.originalPrice.toLocaleString() + '원';
+            discountEl.textContent = '-' + orderData.discountAmount.toLocaleString() + '원';
+            finalTotalEl.textContent = orderData.finalPrice.toLocaleString() + '원';
+        }
+
+        // 단계 이동
+        function updateProgress() {
+            // 진행 바 업데이트
+            const progressLine = document.getElementById('progressLine');
+            const percentage = ((currentStep - 1) / 2) * 100;
+            progressLine.style.width = percentage + '%';
+
+            // 단계 활성화
+            for (let i = 1; i <= 3; i++) {
+                const step = document.getElementById('step' + i);
+                if (i < currentStep) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if (i === currentStep) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            }
+
+            // 섹션 표시
+            document.getElementById('shippingSection').style.display = currentStep === 1 ? 'block' : 'none';
+            document.getElementById('paymentSection').style.display = currentStep === 2 ? 'block' : 'none';
+            document.getElementById('completionSection').style.display = currentStep === 3 ? 'flex' : 'none';
+        }
+
+        function nextStep() {
+            // 유효성 검사
+            if (currentStep === 1) {
+                const name = document.getElementById('receiverName').value;
+                const phone = document.getElementById('phone').value;
+                const zipcode = document.getElementById('zipcode').value;
+                const address = document.getElementById('address').value;
+
+                if (!name || !phone || !zipcode || !address) {
+                    alert('필수 항목을 모두 입력해주세요.');
+                    return;
+                }
+
+                orderData.shipping = {
+                    name, phone,
+                    email: document.getElementById('email').value,
+                    zipcode, address,
+                    addressDetail: document.getElementById('addressDetail').value,
+                    memo: document.getElementById('deliveryMemo').value
+                };
+            }
+
+            currentStep++;
+            updateProgress();
+        }
+
+        function prevStep() {
+            currentStep--;
+            updateProgress();
+        }
+
+        function goBack() {
+            if (confirm('입력한 정보가 저장되지 않습니다. 이전 페이지로 돌아가시겠습니까?')) {
+                window.history.back();
+            }
+        }
+
+        // 주소 타입 선택
+        function selectAddressType(type) {
+            document.querySelectorAll('.address-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // 결제 수단 선택
+        function selectPayment(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(pm => {
+                pm.classList.remove('active');
+            });
+            event.target.closest('.payment-method').classList.add('active');
+
+            // 카드 결제 폼 표시/숨김
+            const cardForm = document.getElementById('cardPaymentForm');
+            cardForm.style.display = method === 'card' ? 'block' : 'none';
+        }
+
+        // 전체 동의
+        function toggleAllAgreements() {
+            const isChecked = document.getElementById('agreeAll').checked;
+            document.querySelectorAll('.agree-item').forEach(checkbox => {
+                checkbox.checked = isChecked;
+            });
+        }
+
+        // 결제 처리
+        function processPayment() {
+            const agreeItems = document.querySelectorAll('.agree-item[required]');
+            let allAgreed = true;
+            agreeItems.forEach(item => {
+                if (!item.checked) allAgreed = false;
+            });
+
+            if (!allAgreed) {
+                alert('필수 약관에 동의해주세요.');
+                return;
+            }
+
+            // 결제 처리 시뮬레이션
+            const loadingMsg = '결제 처리 중입니다...';
+            alert(loadingMsg);
+
+            setTimeout(() => {
+                // 주문번호 생성
+                const orderNumber = 'SB' + Date.now().toString().slice(-8);
+                document.getElementById('orderNumber').textContent = orderNumber;
+
+                orderData.orderNumber = orderNumber;
+                orderData.paymentMethod = selectedPaymentMethod;
+                orderData.orderDate = new Date().toISOString();
+
+                // 주문 정보 저장
+                localStorage.setItem('completedOrder', JSON.stringify(orderData));
+                localStorage.removeItem('snackboxOrder');
+
+                currentStep = 3;
+                updateProgress();
+            }, 1500);
+        }
+
+        // 완료 후 액션
+        function goToHome() {
+            window.location.href = 'index.html';
+        }
+
+        function viewOrderDetail() {
+            alert('주문 상세 페이지는 준비 중입니다.\n주문번호: ' + document.getElementById('orderNumber').textContent);
+        }
+
+        // 초기화
+        updateProgress();
+    </script>
+</body>
+</html>

@@ -311,8 +311,9 @@
 
         .results-title-section {
             display: flex;
-            align-items: center;
-            gap: 20px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
         }
 
         .results-title {
@@ -323,26 +324,26 @@
         }
 
         .checkout-btn {
-            padding: 12px 30px;
-            font-size: 1.1em;
+            padding: 18px 45px;
+            font-size: 1.4em;
             font-weight: 700;
             background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
             color: #333;
             border: none;
-            border-radius: 12px;
+            border-radius: 15px;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
             white-space: nowrap;
         }
 
         .checkout-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.6);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(255, 215, 0, 0.7);
         }
 
         .checkout-btn:active {
-            transform: translateY(-1px);
+            transform: translateY(-2px);
         }
 
         .results-summary {
@@ -732,6 +733,15 @@
 
             .results-title {
                 font-size: 1.5em;
+            }
+
+            .checkout-btn {
+                padding: 15px 30px;
+                font-size: 1.2em;
+            }
+
+            .results-title-section {
+                width: 100%;
             }
         }
     </style>

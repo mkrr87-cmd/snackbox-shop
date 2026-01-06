@@ -59,3 +59,7 @@ Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
 10.64.215.134 - - [06/Jan/2026 09:03:24] "GET /products.json HTTP/1.1" 200 -
 10.64.215.134 - - [06/Jan/2026 09:03:29] "GET /checkout.html HTTP/1.1" 200 -
 10.64.215.134 - - [06/Jan/2026 09:04:21] "GET /index.html HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:10:16] "GET /mobile.html HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:10:17] code 404, message File not found
+10.64.215.134 - - [06/Jan/2026 09:10:17] "GET /favicon.ico HTTP/1.1" 404 -
+10.64.215.134 - - [06/Jan/2026 09:10:17] "GET /products.json HTTP/1.1" 200 -

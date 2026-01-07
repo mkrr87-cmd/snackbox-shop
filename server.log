@@ -63,3 +63,39 @@ Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ...
 10.64.215.134 - - [06/Jan/2026 09:10:17] code 404, message File not found
 10.64.215.134 - - [06/Jan/2026 09:10:17] "GET /favicon.ico HTTP/1.1" 404 -
 10.64.215.134 - - [06/Jan/2026 09:10:17] "GET /products.json HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:10:20] "GET /checkout.html HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:10:44] "GET /index.html HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:10:45] "GET /products.json HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:10:48] "GET /checkout.html HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:10:56] "GET /mobile.html HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:10:57] code 404, message File not found
+10.64.215.134 - - [06/Jan/2026 09:10:57] "GET /favicon.ico HTTP/1.1" 404 -
+10.64.215.134 - - [06/Jan/2026 09:10:57] "GET /products.json HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:11:39] "GET / HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:11:40] "GET /products.json HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:12:00] "GET /index.html HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:12:04] "GET /checkout.html HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:15:35] "GET /index.html HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:15:36] "GET /products.json HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:16:27] "GET /checkout.html HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:16:50] "GET /index.html HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:17:47] "GET /mobile.html HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:17:48] code 404, message File not found
+10.64.215.134 - - [06/Jan/2026 09:17:48] "GET /products.json HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:17:48] "GET /favicon.ico HTTP/1.1" 404 -
+10.64.215.134 - - [06/Jan/2026 09:17:53] "GET /checkout.html HTTP/1.1" 200 -
+10.64.215.134 - - [06/Jan/2026 09:40:04] "GET /index.html HTTP/1.1" 304 -
+10.64.215.134 - - [06/Jan/2026 09:40:04] "GET /products.json HTTP/1.1" 304 -
+10.64.236.148 - - [06/Jan/2026 10:52:33] "GET /mobile.html HTTP/1.1" 200 -
+10.64.236.148 - - [06/Jan/2026 10:52:33] code 404, message File not found
+10.64.236.148 - - [06/Jan/2026 10:52:33] "GET /favicon.ico HTTP/1.1" 404 -
+10.64.236.148 - - [06/Jan/2026 10:52:33] "GET /products.json HTTP/1.1" 200 -
+10.64.27.52 - - [06/Jan/2026 11:50:02] "GET /mobile.html HTTP/1.1" 200 -
+10.64.27.52 - - [06/Jan/2026 11:50:13] "GET /mobile.html HTTP/1.1" 200 -
+10.64.27.52 - - [06/Jan/2026 11:50:13] "GET /products.json HTTP/1.1" 200 -
+10.64.27.52 - - [06/Jan/2026 11:52:44] "GET /checkout.html HTTP/1.1" 200 -
+10.64.23.184 - - [06/Jan/2026 13:19:33] "GET /mobile.html HTTP/1.1" 200 -
+10.64.224.58 - - [07/Jan/2026 00:38:34] "GET /index.html HTTP/1.1" 304 -
+10.64.224.58 - - [07/Jan/2026 00:38:35] "GET /products.json HTTP/1.1" 304 -
+10.64.224.58 - - [07/Jan/2026 00:38:35] code 404, message File not found
+10.64.224.58 - - [07/Jan/2026 00:38:35] "GET /favicon.ico HTTP/1.1" 404 -

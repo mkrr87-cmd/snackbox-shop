@@ -576,6 +576,63 @@
             font-weight: bold;
         }
 
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            justify-content: center;
+        }
+
+        .quantity-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .quantity-btn:hover {
+            background: #5568d3;
+            transform: scale(1.1);
+        }
+
+        .quantity-btn:active {
+            transform: scale(0.95);
+        }
+
+        .quantity-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .quantity-display {
+            min-width: 60px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .product-subtotal {
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 5px;
+            text-align: center;
+        }
+
         .no-results {
             text-align: center;
             padding: 60px 20px;
@@ -898,7 +955,7 @@
                 </button>
             </div>
             <div style="text-align: center; margin-bottom: 15px; font-size: 0.9em; color: #666;">
-                💡 <strong>제외:</strong> ❌ 버튼 클릭 | <strong>고정:</strong> 📌 버튼 클릭 (다시 만들기 시 유지)
+                💡 <strong>제외:</strong> ❌ 버튼 | <strong>고정:</strong> 📌 버튼 | <strong>수량:</strong> + − 버튼으로 조절
                 <button onclick="resetFilters()" style="margin-left: 10px; padding: 5px 15px; background: #f0f0f0; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9em;">
                     🔄 필터 초기화
                 </button>
@@ -921,6 +978,7 @@
         let tastes = [];
         let excludedProducts = new Set(); // 제외된 상품 ID
         let pinnedProducts = new Set(); // 고정된 상품 ID
+        let productQuantities = {}; // 상품별 수량 {productId: quantity}
 
         // 데이터 로드
         async function loadProducts() {
@@ -1063,12 +1121,18 @@
             const selectedProducts = [];
             let currentTotal = 0;
             
-            // 1. 먼저 고정된 상품 추가
+            // 1. 먼저 고정된 상품 추가 (수량 고려)
             const pinnedItems = productsData.filter(p => pinnedProducts.has(p.id));
             pinnedItems.forEach(product => {
-                if (currentTotal + product.price <= maxBudget) {
-                    selectedProducts.push(product);
-                    currentTotal += product.price;
+                const quantity = productQuantities[product.id] || 1;
+                const productTotal = product.price * quantity;
+                
+                if (currentTotal + productTotal <= maxBudget) {
+                    // 수량만큼 추가
+                    for (let i = 0; i < quantity; i++) {
+                        selectedProducts.push(product);
+                    }
+                    currentTotal += productTotal;
                 }
             });
             
@@ -1113,6 +1177,21 @@
             const discountBadgeEl = document.getElementById('discountBadge');
             const discountPercentEl = document.getElementById('discountPercent');
 
+            // 상품별 개수 집계 (중복 제거)
+            const productCounts = {};
+            products.forEach(product => {
+                if (!productCounts[product.id]) {
+                    productCounts[product.id] = {
+                        product: product,
+                        count: 0
+                    };
+                }
+                productCounts[product.id].count++;
+            });
+
+            // 고유 상품 목록
+            const uniqueProducts = Object.values(productCounts);
+
             // 할인 계산
             const originalPrice = totalPrice; // 실제 상품 가격 합계
             const finalPrice = targetBudget;  // 고객이 결제할 금액 (입력한 금액)
@@ -1121,7 +1200,7 @@
 
             // 결과 표시
             resultsDiv.style.display = 'block';
-            totalItemsEl.textContent = products.length + '개 상품';
+            totalItemsEl.textContent = `${uniqueProducts.length}종 (총 ${products.length}개)`;
             
             // 가격 정보 표시
             originalPriceEl.textContent = originalPrice.toLocaleString() + '원';
@@ -1139,7 +1218,7 @@
             // 상품 카드 생성
             productsGrid.innerHTML = '';
             
-            if (products.length === 0) {
+            if (uniqueProducts.length === 0) {
                 productsGrid.innerHTML = `
                     <div class="no-results">
                         <div class="no-results-icon">😢</div>
@@ -1148,7 +1227,7 @@
                     </div>
                 `;
             } else {
-                products.forEach(product => {
+                uniqueProducts.forEach(({product, count}) => {
                     const card = document.createElement('div');
                     card.className = 'product-card';
                     card.dataset.productId = product.id;
@@ -1191,6 +1270,12 @@
                     const isPinned = pinnedProducts.has(product.id);
                     const pinBtnClass = isPinned ? 'active' : '';
                     
+                    // 현재 수량
+                    const currentQty = count;
+                    
+                    // 소계 계산
+                    const subtotal = product.price * currentQty;
+                    
                     card.innerHTML = `
                         <div class="product-actions">
                             <button class="action-btn btn-pin ${pinBtnClass}" onclick="togglePin('${product.id}')" title="고정/고정해제">
@@ -1208,6 +1293,13 @@
                         <div class="product-name">${product.name}</div>
                         <div class="product-spec">${product.spec}</div>
                         <div class="product-price">${product.price.toLocaleString()}원</div>
+                        <div class="quantity-control">
+                            <button class="quantity-btn" onclick="changeQuantity('${product.id}', -1)" ${currentQty <= 1 ? 'disabled' : ''}>−</button>
+                            <div class="quantity-display">${currentQty}개</div>
+                            <button class="quantity-btn" onclick="changeQuantity('${product.id}', 1)">+</button>
+                        </div>
+                        ${currentQty > 1 ? `<div class="product-subtotal">소계: ${subtotal.toLocaleString()}원</div>` : ''}
+                    `;
                     `;
                     
                     // 고정된 상품 표시
@@ -1282,6 +1374,8 @@
             if (isPinned) {
                 // 고정 해제
                 pinnedProducts.delete(productId);
+                // 수량도 초기화
+                delete productQuantities[productId];
                 const card = document.querySelector(`[data-product-id="${productId}"]`);
                 if (card) {
                     card.classList.remove('pinned');
@@ -1291,6 +1385,8 @@
             } else {
                 // 고정
                 pinnedProducts.add(productId);
+                // 기본 수량 1로 설정
+                productQuantities[productId] = 1;
                 const card = document.querySelector(`[data-product-id="${productId}"]`);
                 if (card) {
                     card.classList.add('pinned');
@@ -1301,6 +1397,22 @@
             
             const productName = productsData.find(p => p.id === productId)?.name || '상품';
             console.log(`"${productName}" ${isPinned ? '고정 해제' : '고정'}됨`);
+        }
+
+        // 수량 변경
+        function changeQuantity(productId, delta) {
+            // 현재 수량 가져오기
+            const currentQty = productQuantities[productId] || 1;
+            const newQty = currentQty + delta;
+            
+            // 최소 1개
+            if (newQty < 1) return;
+            
+            // 수량 업데이트
+            productQuantities[productId] = newQty;
+            
+            // 다시 만들기 (수량 반영)
+            generateBox();
         }
 
         // 제외 목록 초기화
@@ -1320,6 +1432,7 @@
             
             excludedProducts.clear();
             pinnedProducts.clear();
+            productQuantities = {}; // 수량도 초기화
             
             if (excludedCount > 0 || pinnedCount > 0) {
                 alert(`제외 ${excludedCount}개, 고정 ${pinnedCount}개 상품이 초기화되었습니다.\n다시 만들기를 눌러주세요.`);

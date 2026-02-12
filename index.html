@@ -1088,7 +1088,10 @@
 
         // 스낵박스 생성
         function generateBox() {
+            console.log('🎁 스낵박스 만들기 시작');
+            
             const budget = parseInt(document.getElementById('budget').value);
+            console.log('💰 예산:', budget);
             
             if (!budget || budget < 1000) {
                 alert('1,000원 이상의 금액을 입력해주세요!');
@@ -1100,15 +1103,21 @@
                 .map(chip => chip.dataset.taste)
                 .filter(taste => taste !== 'all');
             
+            console.log('🍬 선택된 맛:', selectedTastes.length === 0 ? '전체' : selectedTastes);
+            console.log('📦 전체 상품 수:', productsData.length);
+            
             // 필터링된 상품 목록 (제외된 상품 제거)
             let filteredProducts = productsData.filter(product => 
                 !excludedProducts.has(product.id)
             );
             
+            console.log('🚫 제외 후 상품 수:', filteredProducts.length);
+            
             if (selectedTastes.length > 0) {
                 filteredProducts = filteredProducts.filter(product => 
                     selectedTastes.includes(product.taste)
                 );
+                console.log('🎯 맛 필터 후 상품 수:', filteredProducts.length);
             }
 
             if (filteredProducts.length === 0) {
@@ -1120,6 +1129,8 @@
             const maxBudget = budget * 1.03; // +3% 허용
             const selectedProducts = [];
             let currentTotal = 0;
+            
+            console.log('📌 고정된 상품 수:', pinnedProducts.size);
             
             // 1. 먼저 고정된 상품 추가 (수량 고려)
             const pinnedItems = productsData.filter(p => pinnedProducts.has(p.id));
@@ -1133,6 +1144,7 @@
                         selectedProducts.push(product);
                     }
                     currentTotal += productTotal;
+                    console.log(`  ✅ 고정 추가: ${product.name} x ${quantity}`);
                 }
             });
             
@@ -1140,10 +1152,14 @@
             const availableProducts = filteredProducts.filter(p => !pinnedProducts.has(p.id));
             const shuffled = [...availableProducts].sort(() => Math.random() - 0.5);
             
+            console.log('🔀 셔플된 상품 수:', shuffled.length);
+            
             // 가격대별로 분류
             const lowPrice = shuffled.filter(p => p.price < 3000);
             const midPrice = shuffled.filter(p => p.price >= 3000 && p.price < 8000);
             const highPrice = shuffled.filter(p => p.price >= 8000);
+            
+            console.log(`📊 가격대: 저가 ${lowPrice.length}, 중가 ${midPrice.length}, 고가 ${highPrice.length}`);
             
             // 균형있게 선택 (중저가 우선, 고가로 채우기)
             const sortedProducts = [...midPrice, ...lowPrice, ...highPrice];
@@ -1160,6 +1176,8 @@
                 }
             }
 
+            console.log('✅ 최종 선택:', selectedProducts.length, '개, 총액:', currentTotal);
+            
             // 결과 렌더링
             renderResults(selectedProducts, currentTotal, budget);
         }

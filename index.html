@@ -442,13 +442,79 @@
             padding: 15px;
             transition: all 0.3s;
             border: 2px solid #f0f0f0;
-            cursor: pointer;
+            position: relative;
         }
 
         .product-card:hover {
             transform: translateY(-8px);
             box-shadow: 0 12px 30px rgba(0,0,0,0.12);
             border-color: #667eea;
+        }
+
+        .product-card.excluded {
+            opacity: 0.5;
+            border-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .product-card.pinned {
+            border-color: #ffd700;
+            background: #fffef0;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 5px;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-exclude {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-exclude:hover {
+            background: #c0392b;
+        }
+
+        .btn-pin {
+            background: #ffd700;
+            color: #333;
+        }
+
+        .btn-pin:hover {
+            background: #ffed4e;
+        }
+
+        .btn-pin.active {
+            background: #ff9800;
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.5);
         }
 
         .product-image {
@@ -831,6 +897,12 @@
                     ⬆️ 처음으로
                 </button>
             </div>
+            <div style="text-align: center; margin-bottom: 15px; font-size: 0.9em; color: #666;">
+                💡 <strong>제외:</strong> ❌ 버튼 클릭 | <strong>고정:</strong> 📌 버튼 클릭 (다시 만들기 시 유지)
+                <button onclick="resetFilters()" style="margin-left: 10px; padding: 5px 15px; background: #f0f0f0; border: none; border-radius: 8px; cursor: pointer; font-size: 0.9em;">
+                    🔄 필터 초기화
+                </button>
+            </div>
             <div class="products-grid" id="productsGrid">
                 <!-- JavaScript로 동적 생성 -->
             </div>
@@ -847,6 +919,8 @@
     <script>
         let productsData = [];
         let tastes = [];
+        let excludedProducts = new Set(); // 제외된 상품 ID
+        let pinnedProducts = new Set(); // 고정된 상품 ID
 
         // 데이터 로드
         async function loadProducts() {
@@ -968,10 +1042,13 @@
                 .map(chip => chip.dataset.taste)
                 .filter(taste => taste !== 'all');
             
-            // 필터링된 상품 목록
-            let filteredProducts = productsData;
+            // 필터링된 상품 목록 (제외된 상품 제거)
+            let filteredProducts = productsData.filter(product => 
+                !excludedProducts.has(product.id)
+            );
+            
             if (selectedTastes.length > 0) {
-                filteredProducts = productsData.filter(product => 
+                filteredProducts = filteredProducts.filter(product => 
                     selectedTastes.includes(product.taste)
                 );
             }
@@ -981,13 +1058,23 @@
                 return;
             }
 
-            // 상품 선택 알고리즘 (knapsack 변형 - 랜덤 + 그리디)
+            // 상품 선택 알고리즘
             const maxBudget = budget * 1.03; // +3% 허용
             const selectedProducts = [];
             let currentTotal = 0;
             
-            // 상품 랜덤 셔플
-            const shuffled = [...filteredProducts].sort(() => Math.random() - 0.5);
+            // 1. 먼저 고정된 상품 추가
+            const pinnedItems = productsData.filter(p => pinnedProducts.has(p.id));
+            pinnedItems.forEach(product => {
+                if (currentTotal + product.price <= maxBudget) {
+                    selectedProducts.push(product);
+                    currentTotal += product.price;
+                }
+            });
+            
+            // 2. 나머지 상품 랜덤 셔플 (고정/제외 상품 제외)
+            const availableProducts = filteredProducts.filter(p => !pinnedProducts.has(p.id));
+            const shuffled = [...availableProducts].sort(() => Math.random() - 0.5);
             
             // 가격대별로 분류
             const lowPrice = shuffled.filter(p => p.price < 3000);
@@ -995,9 +1082,9 @@
             const highPrice = shuffled.filter(p => p.price >= 8000);
             
             // 균형있게 선택 (중저가 우선, 고가로 채우기)
-            let availableProducts = [...midPrice, ...lowPrice, ...highPrice];
+            const sortedProducts = [...midPrice, ...lowPrice, ...highPrice];
             
-            for (let product of availableProducts) {
+            for (let product of sortedProducts) {
                 if (currentTotal + product.price <= maxBudget) {
                     selectedProducts.push(product);
                     currentTotal += product.price;
@@ -1064,6 +1151,7 @@
                 products.forEach(product => {
                     const card = document.createElement('div');
                     card.className = 'product-card';
+                    card.dataset.productId = product.id;
                     
                     // 이미지 HTML 생성
                     let imageHtml = '';
@@ -1099,7 +1187,19 @@
                         tasteHtml = `<div class="product-category" style="background: #fff3cd; color: #856404; margin-right: 5px;">${icon} ${product.taste}</div>`;
                     }
                     
+                    // 고정 상태 확인
+                    const isPinned = pinnedProducts.has(product.id);
+                    const pinBtnClass = isPinned ? 'active' : '';
+                    
                     card.innerHTML = `
+                        <div class="product-actions">
+                            <button class="action-btn btn-pin ${pinBtnClass}" onclick="togglePin('${product.id}')" title="고정/고정해제">
+                                📌
+                            </button>
+                            <button class="action-btn btn-exclude" onclick="excludeProduct('${product.id}')" title="제외하기">
+                                ❌
+                            </button>
+                        </div>
                         ${imageHtml}
                         <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;">
                             ${tasteHtml}
@@ -1109,6 +1209,12 @@
                         <div class="product-spec">${product.spec}</div>
                         <div class="product-price">${product.price.toLocaleString()}원</div>
                     `;
+                    
+                    // 고정된 상품 표시
+                    if (isPinned) {
+                        card.classList.add('pinned');
+                    }
+                    
                     productsGrid.appendChild(card);
                 });
             }
@@ -1146,6 +1252,80 @@
         // 처음으로 스크롤
         function scrollToTop() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 상품 제외하기
+        function excludeProduct(productId) {
+            excludedProducts.add(productId);
+            
+            // 카드 스타일 변경
+            const card = document.querySelector(`[data-product-id="${productId}"]`);
+            if (card) {
+                card.classList.add('excluded');
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 300);
+            }
+            
+            // 고정 목록에서도 제거
+            pinnedProducts.delete(productId);
+            
+            // 제외 안내 메시지
+            const productName = productsData.find(p => p.id === productId)?.name || '상품';
+            console.log(`"${productName}" 제외됨`);
+        }
+
+        // 상품 고정/고정해제
+        function togglePin(productId) {
+            const isPinned = pinnedProducts.has(productId);
+            
+            if (isPinned) {
+                // 고정 해제
+                pinnedProducts.delete(productId);
+                const card = document.querySelector(`[data-product-id="${productId}"]`);
+                if (card) {
+                    card.classList.remove('pinned');
+                    const pinBtn = card.querySelector('.btn-pin');
+                    if (pinBtn) pinBtn.classList.remove('active');
+                }
+            } else {
+                // 고정
+                pinnedProducts.add(productId);
+                const card = document.querySelector(`[data-product-id="${productId}"]`);
+                if (card) {
+                    card.classList.add('pinned');
+                    const pinBtn = card.querySelector('.btn-pin');
+                    if (pinBtn) pinBtn.classList.add('active');
+                }
+            }
+            
+            const productName = productsData.find(p => p.id === productId)?.name || '상품';
+            console.log(`"${productName}" ${isPinned ? '고정 해제' : '고정'}됨`);
+        }
+
+        // 제외 목록 초기화
+        function clearExcludedProducts() {
+            excludedProducts.clear();
+        }
+
+        // 고정 목록 초기화
+        function clearPinnedProducts() {
+            pinnedProducts.clear();
+        }
+
+        // 필터 초기화 (제외/고정 모두 초기화)
+        function resetFilters() {
+            const excludedCount = excludedProducts.size;
+            const pinnedCount = pinnedProducts.size;
+            
+            excludedProducts.clear();
+            pinnedProducts.clear();
+            
+            if (excludedCount > 0 || pinnedCount > 0) {
+                alert(`제외 ${excludedCount}개, 고정 ${pinnedCount}개 상품이 초기화되었습니다.\n다시 만들기를 눌러주세요.`);
+            } else {
+                alert('초기화할 항목이 없습니다.');
+            }
         }
 
         // 맛 필터 접기/펼치기

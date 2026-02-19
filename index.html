@@ -164,18 +164,19 @@
             padding: 18px 45px;
             font-size: 1.4em;
             font-weight: bold;
-            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
-            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
             border: none;
             border-radius: 15px;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(255, 216, 155, 0.4);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
 
         .generate-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 6px 25px rgba(255, 216, 155, 0.6);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%);
         }
 
         .generate-btn:active {
@@ -270,18 +271,19 @@
             padding: 18px 45px;
             font-size: 1.4em;
             font-weight: bold;
-            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
-            color: #333;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
             border: none;
             border-radius: 15px;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(255, 216, 155, 0.4);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
         }
 
         .checkout-btn:hover {
             transform: translateY(-3px);
-            box-shadow: 0 6px 25px rgba(255, 216, 155, 0.6);
+            box-shadow: 0 6px 25px rgba(255, 107, 107, 0.6);
+            background: linear-gradient(135deg, #ff5252 0%, #d84a5e 100%);
         }
 
         .action-buttons {
@@ -680,6 +682,8 @@ let tastes = [];
 let excludedProducts = new Set();
 let pinnedProducts = new Set();
 let productQuantities = {};
+let currentBudget = 0; // 현재 설정된 예산
+let needsRegenerate = false; // 재생성 필요 여부
 
 // 데이터 로드
 async function loadProducts() {
@@ -800,6 +804,11 @@ function generateBox() {
         alert('1,000원 이상의 금액을 입력해주세요!');
         return;
     }
+
+    // 현재 예산 저장
+    currentBudget = budget;
+    // 재생성 플래그 초기화
+    needsRegenerate = false;
 
     const selectedTastes = Array.from(document.querySelectorAll('.taste-chip.active'))
         .map(chip => chip.dataset.taste)
@@ -1058,7 +1067,43 @@ function changeQuantity(productId, delta) {
         qtyDisplay.textContent = newQty;
     }
     
-    generateBox();
+    // 수량이 변경되었음을 표시
+    needsRegenerate = true;
+    
+    // 수량 변경 후 소계만 업데이트
+    updateQuantitySubtotal(productId);
+}
+
+// 수량 변경 시 소계만 업데이트 (재생성 없이)
+function updateQuantitySubtotal(productId) {
+    const product = productsData.find(p => p.id === productId);
+    if (!product) return;
+    
+    const quantity = productQuantities[productId] || 1;
+    const card = document.getElementById(`product-${productId}`);
+    if (!card) return;
+    
+    // 기존 소계 영역 찾기
+    const subtotalEl = card.querySelector('.product-subtotal');
+    const quantityControls = card.querySelector('.quantity-controls');
+    
+    if (quantity > 1) {
+        const subtotal = quantity * product.price;
+        if (subtotalEl) {
+            subtotalEl.innerHTML = `${quantity} × ${product.price.toLocaleString()}원 = ${subtotal.toLocaleString()}원`;
+        } else {
+            // 소계 엘리먼트가 없으면 생성
+            const newSubtotal = document.createElement('div');
+            newSubtotal.className = 'product-subtotal';
+            newSubtotal.innerHTML = `${quantity} × ${product.price.toLocaleString()}원 = ${subtotal.toLocaleString()}원`;
+            quantityControls.insertAdjacentElement('afterend', newSubtotal);
+        }
+    } else {
+        // 수량이 1이면 소계 제거
+        if (subtotalEl) {
+            subtotalEl.remove();
+        }
+    }
 }
 
 // 필터 초기화
@@ -1066,6 +1111,7 @@ function resetFilters() {
     excludedProducts.clear();
     pinnedProducts.clear();
     productQuantities = {};
+    needsRegenerate = false;
     console.log('🔄 필터 초기화');
     generateBox();
 }
@@ -1103,6 +1149,28 @@ function scrollToTop() {
 
 // 결제 페이지로 이동
 function goToCheckout() {
+    // 수량 변경 후 재생성하지 않았는지 확인
+    if (needsRegenerate) {
+        alert('⚠️ 수량을 변경하셨습니다.\n"다시 만들기" 버튼을 눌러 스낵박스를 재구성한 후 결제해주세요!');
+        return;
+    }
+    
+    // 고정 상품의 실제 총액 계산
+    let pinnedTotal = 0;
+    pinnedProducts.forEach(productId => {
+        const product = productsData.find(p => p.id === productId);
+        if (product) {
+            const quantity = productQuantities[productId] || 1;
+            pinnedTotal += product.price * quantity;
+        }
+    });
+    
+    // 고정 상품의 총액이 예산을 초과하는지 확인
+    if (pinnedTotal > currentBudget * 1.03) {
+        alert(`⚠️ 예산 초과!\n\n고정된 상품의 총액이 예산을 초과했습니다.\n\n고정 상품 총액: ${pinnedTotal.toLocaleString()}원\n설정된 예산: ${currentBudget.toLocaleString()}원\n허용 범위: ${(currentBudget * 1.03).toLocaleString()}원\n\n수량을 조절하거나 일부 상품을 고정 해제한 후\n"다시 만들기"를 눌러주세요.`);
+        return;
+    }
+    
     const products = [];
     const productCards = document.querySelectorAll('.product-card');
     
